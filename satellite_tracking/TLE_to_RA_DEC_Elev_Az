@@ -1,0 +1,54 @@
+import time
+from skyfield.api import load, EarthSatellite, wgs84
+
+# 1. YOUR GEOGRAPHIC LOCATION (Westminster, CO)
+LATITUDE_DEG = 39.93801   
+LONGITUDE_DEG = -105.002351
+ELEVATION_METERS = 1600.0  # Average elevation for Westminster area
+
+# 2. DEFINE YOUR TLE DATA (Example: ISS)
+line1 = '1 25544U 98067A   24144.52125530  .00014163  00000-0  25391-3 0  9997'
+line2 = '2 25544  51.6409 193.3031 0004396 208.5901 230.1343 15.49504936454552'
+
+# 3. INITIALIZE SKYFIELD
+ts = load.timescale()
+satellite = EarthSatellite(line1, line2, 'ISS', ts)
+observer = wgs84.latlon(LATITUDE_DEG, LONGITUDE_DEG, elevation_m=ELEVATION_METERS)
+
+print("Starting real-time tracking tracking... Press Ctrl+C to stop.")
+print("-" * 50)
+
+# 4. REAL-TIME TRACKING LOOP
+try:
+    while True:
+        # Calculate current topocentric position
+        current_time = ts.now()
+        difference = satellite - observer
+        topocentric = difference.at(current_time)
+
+        # Extract coordinates
+        ra, dec, distance = topocentric.radec()
+        alt, az, _ = topocentric.altaz()
+
+        # Format output for clean reading
+        print(f"Time (UTC): {current_time.utc_strftime('%H:%M:%S')}")
+        print(f"  RA:  {ra.hours:02.0f}h {ra.minutes:02.0f}m {ra.seconds:02.1f}s")
+        print(f"  Dec: {dec.degrees:+03.0f}° {dec.minutes:02.0f}' {dec.seconds:02.1f}\"")
+        print(f"  Alt: {alt.degrees:+03.1f}° (Elevation)")
+        print(f"  Az:  {az.degrees:03.1f}°")
+        print(f"  Range: {distance.km:.1f} km")
+        
+        # Check if visible
+        if alt.degrees > 0:
+            print("  Status: ABOVE HORIZON")
+        else:
+            print("  Status: Below Horizon")
+            
+        print("-" * 50)
+        
+        # Wait 1 second before the next calculation
+        time.sleep(1.0)
+
+except KeyboardInterrupt:
+    print("\nTracking stopped.")
+

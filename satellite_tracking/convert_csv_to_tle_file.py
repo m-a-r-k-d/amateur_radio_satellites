@@ -95,6 +95,6 @@ def csv_file_to_tle(input_filename, output_filename):
             outfile.write(f"{l2}\n")
 
 # Execute conversion
-csv_file_to_tle('celestrak_amateur.csv', 'celestrak_amateur.txt')
+csv_file_to_tle('260523_celestrak_amateur.csv', '260523_celestrak_amateur.txt')
 print("Conversion complete! Data saved to celestrak_amateur.txt.")
 
